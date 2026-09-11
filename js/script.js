@@ -555,12 +555,12 @@ const MAX_TAPS = 5;
 let isGameCompleted = false;
 
 const bubbleSteps = [
-    "Ketuk kadonya dong, penasaran gak? 🥺",
-    "Ehh kadonya mulai goyang! Ada apa ya? 🎁✨",
-    "Denger suara musik gak di dalem? 👀💖",
-    "Dikit lagiii, ayo ketuk terus! 😆🔥",
-    "SIAP-SIAP... 3.. 2.. 1.. 🚀🎉",
-    "YAAAY! SELAMAT ULANG TAHUN Anya! 🎂🎉💖"
+    "Ketuk kadonyaa",
+    "Ketuk lagi",
+    "Ketuk lagii",
+    "Dikit lagiii",
+    "Siap-siapp.. 3...2...1...",
+    "YAAAY! HAPPY BIRTHDAY ANYAAA!🎉"
 ];
 
 const emojiSteps = ["🎁", "🎁", "🎁", "🎁", "🎁", "🎉"];
