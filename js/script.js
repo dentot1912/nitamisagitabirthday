@@ -13,7 +13,7 @@ MUSIC (YOUTUBE BACKGROUND MUSIC)
 =========================================*/
 
 // Masukkan YouTube Video ID di sini (contoh: dari https://www.youtube.com/watch?v=0zjf3BDlRLw -> ID adalah '0zjf3BDlRLw')
-const YOUTUBE_VIDEO_ID = "0zjf3BDlRLw"; // ID YouTube kamu
+const YOUTUBE_VIDEO_ID = "DGPl2Ec9XnA"; // ID YouTube kamu
 
 const musicControl = document.getElementById("musicControl");
 const musicIcon = document.getElementById("musicIcon");
@@ -560,7 +560,7 @@ const bubbleSteps = [
     "Denger suara musik gak di dalem? 👀💖",
     "Dikit lagiii, ayo ketuk terus! 😆🔥",
     "SIAP-SIAP... 3.. 2.. 1.. 🚀🎉",
-    "YAAAY! SELAMAT ULANG TAHUN SHERLYN! 🎂🎉💖"
+    "YAAAY! SELAMAT ULANG TAHUN Anya! 🎂🎉💖"
 ];
 
 const emojiSteps = ["🎁", "🎁", "🎁", "🎁", "🎁", "🎉"];
@@ -1082,7 +1082,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!envelope || !nameBox || !typing) return;
 
-    const text = typing.textContent.trim();
+    const text = typing.textContent
+        .split("\n")
+        .map(line => line.trim())
+        .join("\n\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
 
     typing.textContent = "";
 
