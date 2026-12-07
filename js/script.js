@@ -9,115 +9,46 @@ const openBtn = document.getElementById("openBtn");
 const burstCenter = document.getElementById("burstCenter");
 
 /*=========================================
-MUSIC (YOUTUBE BACKGROUND MUSIC)
+MUSIC (LOCAL AUDIO BACKGROUND MUSIC)
 =========================================*/
-
-// Masukkan YouTube Video ID di sini (contoh: dari https://www.youtube.com/watch?v=0zjf3BDlRLw -> ID adalah '0zjf3BDlRLw')
-const YOUTUBE_VIDEO_ID = "tGv7CUutzqU"; // ID YouTube kamu
 
 const musicControl = document.getElementById("musicControl");
 const musicIcon = document.getElementById("musicIcon");
+const bgMusic = document.getElementById("bgMusic") || new Audio("music/music.mp3");
+bgMusic.loop = true;
 
-let ytPlayer = null;
-let ytPlayerReady = false;
-let isYtPlaying = false;
-let pendingPlay = false;
+let isMusicPlaying = false;
+let musicFadeTimer = null;
 
-// Muat YouTube IFrame API
-(function loadYouTubeAPI() {
-    if (window.YT && window.YT.Player) {
-        initYouTubePlayer();
-    } else {
-        const tag = document.createElement("script");
-        tag.src = "https://www.youtube.com/iframe_api";
-        const firstScriptTag = document.getElementsByTagName("script")[0];
-        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-    }
-})();
+bgMusic.addEventListener("play", () => {
+    isMusicPlaying = true;
+    updateMusicControl();
+});
 
-window.onYouTubeIframeAPIReady = function () {
-    initYouTubePlayer();
-};
+bgMusic.addEventListener("pause", () => {
+    isMusicPlaying = false;
+    updateMusicControl();
+});
 
-function initYouTubePlayer() {
-    if (ytPlayer) return;
-    const playerDiv = document.getElementById("youtube-player");
-    if (!playerDiv) return;
-
-    ytPlayer = new YT.Player("youtube-player", {
-        height: "200",
-        width: "200",
-        videoId: YOUTUBE_VIDEO_ID,
-        playerVars: {
-            autoplay: 0,
-            controls: 0,
-            disablekb: 1,
-            fs: 0,
-            loop: 1,
-            playlist: YOUTUBE_VIDEO_ID,
-            modestbranding: 1,
-            rel: 0,
-            playsinline: 1,
-            enablejsapi: 1,
-            origin: window.location.origin && window.location.origin !== "null" ? window.location.origin : "*"
-        },
-        events: {
-            onReady: onPlayerReady,
-            onStateChange: onPlayerStateChange,
-            onError: (e) => {
-                console.warn("YouTube Player Error Code:", e.data);
-            }
-        }
-    });
-}
-
-function onPlayerReady(event) {
-    ytPlayerReady = true;
-    try {
-        ytPlayer.unMute();
-        ytPlayer.setVolume(100);
-    } catch (e) {}
-
-    if (pendingPlay) {
-        pendingPlay = false;
-        playMusic();
-    }
-}
-
-function onPlayerStateChange(event) {
-    if (event.data === YT.PlayerState.PLAYING) {
-        isYtPlaying = true;
-        updateMusicControl();
-    } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
-        isYtPlaying = false;
-        updateMusicControl();
-        if (event.data === YT.PlayerState.ENDED) {
-            try {
-                ytPlayer.seekTo(0);
-                ytPlayer.playVideo();
-            } catch (e) {}
-        }
-    }
-}
+bgMusic.addEventListener("ended", () => {
+    isMusicPlaying = false;
+    updateMusicControl();
+});
 
 /*=========================================
 PLAY MUSIC
 =========================================*/
 
 function playMusic() {
-    if (!ytPlayerReady || !ytPlayer || typeof ytPlayer.playVideo !== "function") {
-        pendingPlay = true;
-        return;
-    }
-
-    try {
-        ytPlayer.unMute();
-        ytPlayer.setVolume(100);
-        ytPlayer.playVideo();
-        isYtPlaying = true;
-        updateMusicControl();
-    } catch (err) {
-        console.error("YouTube play error:", err);
+    bgMusic.volume = 1;
+    const playPromise = bgMusic.play();
+    if (playPromise !== undefined) {
+        playPromise.then(() => {
+            isMusicPlaying = true;
+            updateMusicControl();
+        }).catch((err) => {
+            console.warn("Audio play error:", err);
+        });
     }
 }
 
@@ -126,13 +57,9 @@ PAUSE MUSIC
 =========================================*/
 
 function pauseMusic() {
-    if (!ytPlayerReady || !ytPlayer || typeof ytPlayer.pauseVideo !== "function") return;
-
-    try {
-        ytPlayer.pauseVideo();
-        isYtPlaying = false;
-        updateMusicControl();
-    } catch (e) {}
+    bgMusic.pause();
+    isMusicPlaying = false;
+    updateMusicControl();
 }
 
 /*=========================================
@@ -140,19 +67,14 @@ RESUME MUSIC
 =========================================*/
 
 function resumeMusic() {
-    if (!ytPlayerReady || !ytPlayer || typeof ytPlayer.playVideo !== "function") {
-        pendingPlay = true;
-        return;
-    }
-
-    try {
-        ytPlayer.unMute();
-        ytPlayer.setVolume(100);
-        ytPlayer.playVideo();
-        isYtPlaying = true;
-        updateMusicControl();
-    } catch (err) {
-        console.error("YouTube resume error:", err);
+    const playPromise = bgMusic.play();
+    if (playPromise !== undefined) {
+        playPromise.then(() => {
+            isMusicPlaying = true;
+            updateMusicControl();
+        }).catch((err) => {
+            console.warn("Audio resume error:", err);
+        });
     }
 }
 
@@ -161,9 +83,7 @@ TOGGLE MUSIC
 =========================================*/
 
 function toggleMusic() {
-    if (!ytPlayerReady || !ytPlayer) return;
-
-    if (!isYtPlaying) {
+    if (!isMusicPlaying) {
         resumeMusic();
     } else {
         pauseMusic();
@@ -175,35 +95,26 @@ FADE MUSIC
 =========================================*/
 
 function fadeMusicVolume(target, duration) {
-    if (!ytPlayerReady || !ytPlayer || typeof ytPlayer.getVolume !== "function") return;
-
-    if (ytFadeTimer) {
-        clearInterval(ytFadeTimer);
+    if (musicFadeTimer) {
+        clearInterval(musicFadeTimer);
     }
 
-    let start = 0;
-    try {
-        start = ytPlayer.getVolume() || 0;
-    } catch (e) {}
-
+    const start = bgMusic.volume;
+    const clampedTarget = Math.min(1, Math.max(0, target));
     const fps = 30;
     const interval = 1000 / fps;
     const total = Math.max(1, Math.floor(duration / interval));
     let frame = 0;
 
-    ytFadeTimer = setInterval(() => {
+    musicFadeTimer = setInterval(() => {
         frame++;
-        const currentVol = Math.round(start + (target - start) * (frame / total));
-        try {
-            ytPlayer.setVolume(Math.min(100, Math.max(0, currentVol)));
-        } catch (e) {}
+        const currentVol = start + (clampedTarget - start) * (frame / total);
+        bgMusic.volume = Math.min(1, Math.max(0, currentVol));
 
         if (frame >= total) {
-            try {
-                ytPlayer.setVolume(target);
-            } catch (e) {}
-            clearInterval(ytFadeTimer);
-            ytFadeTimer = null;
+            bgMusic.volume = clampedTarget;
+            clearInterval(musicFadeTimer);
+            musicFadeTimer = null;
         }
     }, interval);
 }
@@ -215,7 +126,7 @@ MUSIC CONTROL
 function updateMusicControl() {
     if (!musicControl || !musicIcon) return;
 
-    if (!isYtPlaying) {
+    if (!isMusicPlaying) {
         musicControl.classList.add("pause");
         musicIcon.textContent = "▶";
     } else {
@@ -668,9 +579,6 @@ function handleGiftTap(e) {
     // Aktifkan izin audio browser pada interaksi pertama user
     try {
         getAudioContext();
-        if (ytPlayer && typeof ytPlayer.unMute === "function") {
-            ytPlayer.unMute();
-        }
     } catch (err) {}
 
     for (let i = 0; i < 5; i++) {
