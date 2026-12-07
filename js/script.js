@@ -560,7 +560,7 @@ const bubbleSteps = [
     "Ketuk lagii",
     "Dikit lagiii",
     "Siap-siapp.. 3...2...1...",
-    "YAAAY! HAPPY BIRTHDAY ANYAAA!🎉"
+    "YAAAY! HAPPY BIRTHDAY SAYANGG!🎉"
 ];
 
 const emojiSteps = ["🎁", "🎁", "🎁", "🎁", "🎁", "🎉"];
