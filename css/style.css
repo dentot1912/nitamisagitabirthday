@@ -1927,7 +1927,7 @@ MOBILE
     color: #ffd46d;
     font-weight: 700;
     margin-left: 3px;
-    animation: cursorBlink .3s infinite;
+    animation: cursorBlink .7s infinite;
     text-shadow: 0 0 8px rgba(255, 212, 109, .8);
 }
 
